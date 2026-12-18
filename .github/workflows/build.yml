@@ -1,0 +1,38 @@
+name: Build Donut Client
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up xmake
+        uses: xmake-io/github-action-setup-xmake@v1
+
+      - name: Set up Android NDK
+        uses: nttld/setup-ndk@v1
+        id: ndk
+        with:
+          ndk-version: r28c
+
+      - name: Extract source archive
+        run: unzip -q DonutClient-Internal-Repo.zip
+
+      - name: Build Android ARM64 package
+        working-directory: DonutClient-Internal
+        run: |
+          xmake f -y -p android -a arm64-v8a -m release --ndk=${{ steps.ndk.outputs.ndk-path }}
+          xmake -y
+
+      - name: Upload mod package
+        uses: actions/upload-artifact@v4
+        with:
+          name: DonutClient-Internal-ARM64
+          path: DonutClient-Internal/build/android/arm64-v8a/release/BedrockTools.mcmod
+          if-no-files-found: error
