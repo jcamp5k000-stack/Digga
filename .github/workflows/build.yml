@@ -22,7 +22,7 @@ jobs:
           ndk-version: r28c
 
       - name: Extract source archive
-        run: unzip -q DonutClient-Internal-Repo.zip
+        run: unzip -q DonutClient-Internal-Ready-to-Unzip-4.zip
 
       - name: Build Android ARM64 package
         working-directory: DonutClient-Internal
